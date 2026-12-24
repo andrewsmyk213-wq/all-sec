@@ -1,3 +1,5 @@
+mod source;
+
 fn main() {
-    println!("Hello, world!");
+    source::explore_files();
 }
