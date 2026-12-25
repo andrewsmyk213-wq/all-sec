@@ -1,11 +1,11 @@
-mod language;
-mod source;
+mod parser;
 
 fn main() {
-    let files = source::explore_files();
+    let files = parser::source::explore_files();
 
     for file in files {
-        let lang = language::identify_language(&file);
+        let lang = parser::language::identify_language(&file);
         println!("{}: {:?}", file.display(), lang);
+        parser::parse_and_print(&file, lang);
     }
 }
