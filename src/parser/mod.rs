@@ -12,7 +12,7 @@ pub fn parse_and_print(file: &Path, lang: Language) {
 
     match tree {
         Some(tree) => {
-            println!("{}", tree.root_node().to_sexp());
+            traversal::traverse(tree.root_node(), 0);
         }
         None => {
             println!("Could not parse: {}", file.display());
