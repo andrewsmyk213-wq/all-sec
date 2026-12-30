@@ -27,6 +27,7 @@ pub fn analyze_parameters(node: Node, source: &str) -> Vec<String> {
     result
 }
 
+// extract the calle from a function call node
 pub fn analyze_call(node: Node, source: &str) -> Option<String> {
     if node.kind() != "call_expression" {
         return None;
@@ -34,6 +35,52 @@ pub fn analyze_call(node: Node, source: &str) -> Option<String> {
 
     let function = node.child_by_field_name("function")?;
     let text = function.utf8_text(source.as_bytes()).ok()?;
+
+    Some(text.to_owned())
+}
+
+// extract arguments from a function call
+pub fn analyze_arguments(node: Node, source: &str) -> Vec<String> {
+    let mut result = Vec::new();
+
+    let Some(arguments) = node.child_by_field_name("arguments") else {
+        return result;
+    };
+
+    let mut cursor = arguments.walk();
+
+    for argument in arguments.named_children(&mut cursor) {
+        if let Ok(text) = argument.utf8_text(source.as_bytes()) {
+            result.push(text.to_owned());
+        }
+    }
+
+    result
+}
+
+// extract a variable binding and initial value
+pub fn analyze_variable(node: Node, source: &str) -> Option<(String, String)> {
+    if node.kind() != "let_declaration" {
+        return None;
+    }
+
+    let pattern = node.child_by_field_name("pattern")?;
+    let value = node.child_by_field_name("value")?;
+
+    let name = pattern.utf8_text(source.as_bytes()).ok()?;
+    let expression = value.utf8_text(source.as_bytes()).ok()?;
+
+    Some((name.to_owned(), expression.to_owned()))
+}
+
+// extract the condition from an if expression
+pub fn analyze_condition(node: Node, source: &str) -> Option<String> {
+    if node.kind() != "if_expresion" {
+        return None;
+    }
+
+    let condition = node.child_by_field_name("condition")?;
+    let text = condition.utf8_text(source.as_bytes()).ok()?;
 
     Some(text.to_owned())
 }
